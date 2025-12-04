@@ -65,7 +65,7 @@ ColumnLayout {
                 name: qsTr("Ambient Light")
                 onNewValue: appSettings.ambientLight = newValue
                 value: appSettings.ambientLight
-                enabled: appSettings.framesIndex !== 0
+                enabled: appSettings.frameName !== "NO_FRAME"
             }
             CheckableSlider {
                 name: qsTr("Flickering")

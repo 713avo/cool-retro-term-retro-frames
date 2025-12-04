@@ -145,6 +145,14 @@ ApplicationWindow {
         width: parent.width
         height: (parent.height + Math.abs(y))
     }
+    Loader {
+        id: frameLoader
+        anchors.fill: terminalContainer
+        z: 2.1
+        asynchronous: true
+        source: appSettings.frameSource
+        visible: status === Loader.Ready
+    }
     SettingsWindow {
         id: settingswindow
         visible: false

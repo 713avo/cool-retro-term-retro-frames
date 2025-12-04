@@ -106,6 +106,50 @@ QtObject {
 
     property real totalMargin: frameMargin + margin
 
+    // FRAMES /////////////////////////////////////////////////////////////////
+
+    property ListModel framesList: ListModel{
+        ListElement{
+            name: "NO_FRAME"
+            text: "No frame"
+            source: ""
+            reflections: false
+        }
+        ListElement{
+            name: "SIMPLE_WHITE_FRAME"
+            text: "Simple white frame"
+            source: "qrc:/frames/WhiteSimpleFrame.qml"
+            reflections: true
+        }
+        ListElement{
+            name: "ROUGH_BLACK_FRAME"
+            text: "Rough black frame"
+            source: "qrc:/frames/BlackRoughFrame.qml"
+            reflections: true
+        }
+    }
+
+    function getFrameIndexByName(name) {
+        for (var i = 0; i < framesList.count; i++) {
+            if (name === framesList.get(i).name)
+                return i;
+        }
+        return 0; // If the frame is not available default to 0.
+    }
+
+    property string frameSource: "qrc:/frames/WhiteSimpleFrame.qml"
+    property string frameName: "SIMPLE_WHITE_FRAME"
+
+    property bool _frameReflections: true
+    property bool reflectionsAllowed: true
+    property bool frameReflections: _frameReflections && reflectionsAllowed
+
+    onFrameNameChanged: {
+        var index = getFrameIndexByName(frameName);
+        frameSource = framesList.get(index).source;
+        reflectionsAllowed = framesList.get(index).reflections;
+    }
+
     readonly property int no_rasterization: 0
     readonly property int scanline_rasterization: 1
     readonly property int pixel_rasterization: 2
@@ -242,7 +286,8 @@ QtObject {
             "bloomQuality": bloomQuality,
             "burnInQuality": burnInQuality,
             "useCustomCommand": useCustomCommand,
-            "customCommand": customCommand
+            "customCommand": customCommand,
+            "frameReflections": _frameReflections
         }
         return stringify(settings)
     }
@@ -272,6 +317,7 @@ QtObject {
             "margin": _margin,
             "blinkingCursor": blinkingCursor,
             "frameMargin": _frameMargin,
+            "frameName": frameName,
         }
         return settings
     }
@@ -337,6 +383,9 @@ QtObject {
                 !== undefined ? settings.useCustomCommand : useCustomCommand
         customCommand = settings.customCommand
                 !== undefined ? settings.customCommand : customCommand
+
+        _frameReflections = settings.frameReflections
+                !== undefined ? settings.frameReflections : _frameReflections
     }
 
     function loadProfileString(profileString) {
@@ -381,6 +430,8 @@ QtObject {
         _frameMargin = settings.frameMargin !== undefined ? settings.frameMargin : _frameMargin
 
         blinkingCursor = settings.blinkingCursor !== undefined ? settings.blinkingCursor : blinkingCursor
+
+        frameName = settings.frameName !== undefined ? settings.frameName : frameName
 
         handleFontChanged()
     }

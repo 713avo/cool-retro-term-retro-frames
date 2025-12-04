@@ -83,7 +83,8 @@ Item {
          // We progressively disable rasterization from 4x up to 2x resolution.
          property real rasterizationIntensity: Utils.smoothstep(2.0, 4.0, _screenDensity)
 
-         property real displayTerminalFrame: appSettings._frameMargin > 0 || appSettings.screenCurvature > 0
+         property bool useTexturedFrame: appSettings.frameName !== "NO_FRAME"
+         property real displayTerminalFrame: (appSettings._frameMargin > 0 || appSettings.screenCurvature > 0) && !useTexturedFrame
 
          property real time: timeManager.time
          property ShaderEffectSource noiseSource: noiseShaderSource
@@ -393,6 +394,8 @@ Item {
 
          property size virtualResolution: parent.virtualResolution
 
+         property bool frameReflections: appSettings.frameReflections
+
          blending: false
          visible: false
 
@@ -455,11 +458,13 @@ Item {
                  (screenCurvature !== 0 ? "
                      float distortion = dot(cc, cc) * screenCurvature;
                      vec2 curvatureCoords = (qt_TexCoord0 - cc * (1.0 + distortion) * distortion);
-                     vec2 txt_coords = - 2.0 * curvatureCoords + 3.0 * step(vec2(0.0), curvatureCoords) * curvatureCoords - 3.0 * step(vec2(1.0), curvatureCoords) * curvatureCoords;"
+                     vec2 txt_coords = curvatureCoords;
+                     float isInBounds = step(0.0, txt_coords.x) * step(txt_coords.x, 1.0) * step(0.0, txt_coords.y) * step(txt_coords.y, 1.0);"
                  :"
-                     vec2 txt_coords = qt_TexCoord0;") +
+                     vec2 txt_coords = qt_TexCoord0;
+                     float isInBounds = 1.0;") +
 
-                 "vec3 txt_color = texture2D(source, txt_coords).rgb;" +
+                 "vec3 txt_color = texture2D(source, txt_coords).rgb * isInBounds;" +
 
                  (rbgShift !== 0 ? "
                      vec2 displacement = vec2(12.0, 0.0) * rbgShift;
@@ -473,11 +478,7 @@ Item {
                   "txt_color += vec3(0.0001);" +
                   "float greyscale_color = rgb2grey(txt_color);" +
 
-                 (screenCurvature !== 0 ? "
-                     float reflectionMask = sum2(step(vec2(0.0), curvatureCoords) - step(vec2(1.0), curvatureCoords));
-                     reflectionMask = clamp(reflectionMask, 0.0, 1.0);"
-                 :
-                     "float reflectionMask = 1.0;") +
+                     "float reflectionMask = 1.0;" +
 
                  (chromaColor !== 0 ?
                      "vec3 foregroundColor = mix(fontColor.rgb, txt_color * fontColor.rgb / greyscale_color, chromaColor);

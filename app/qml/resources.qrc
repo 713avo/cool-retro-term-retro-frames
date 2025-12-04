@@ -41,6 +41,13 @@
         <file>BurnInEffect.qml</file>
         <file>fonts/modern-terminus/TerminusTTF-4.46.0.ttf</file>
         <file>TerminalFrame.qml</file>
+        <file>frames/WhiteSimpleFrame.qml</file>
+        <file>frames/BlackRoughFrame.qml</file>
+        <file>frames/utils/TerminalFrame.qml</file>
+        <file>frames/images/screen-frame.png</file>
+        <file>frames/images/screen-frame-normals.png</file>
+        <file>frames/images/black-frame.png</file>
+        <file>frames/images/black-frame-normals.png</file>
         <file>menus/WindowMenu.qml</file>
         <file>menus/FullContextMenu.qml</file>
         <file>menus/ShortContextMenu.qml</file>

@@ -215,6 +215,20 @@ ColumnLayout {
                 value: appSettings._frameMargin
             }
             Label {
+                text: qsTr("Frame style")
+            }
+            ComboBox {
+                id: framescombobox
+                Layout.fillWidth: true
+                model: appSettings.framesList
+                textRole: "text"
+                currentIndex: appSettings.getFrameIndexByName(appSettings.frameName)
+                onCurrentIndexChanged: {
+                    var name = appSettings.framesList.get(currentIndex).name;
+                    appSettings.frameName = name;
+                }
+            }
+            Label {
                 text: qsTr("Opacity")
                 visible: !appSettings.isMacOS
             }
